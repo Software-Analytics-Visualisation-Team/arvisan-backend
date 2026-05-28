@@ -24,3 +24,13 @@ services:
           target: /app/backend/src
     image: arvisan-backend-dev
     container_name: arvisan-backend-dev
+    environment:
+      - GRAPH_IMPORT_LOCATION=/import
+      - NODES_ENDPOINT=http://arvisan-backend-dev:3000/api/graph-csv/nodes
+      - RELATIONSHIPS_ENDPOINT=http://arvisan-backend-dev:3000/api/graph-csv/relationships
+    volumes:
+      - neo4j_import:/import
+
+volumes:
+  neo4j_import:
+    driver: local

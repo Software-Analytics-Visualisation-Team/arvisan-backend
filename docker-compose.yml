@@ -13,19 +13,17 @@ services:
     networks:
       - arvisan
     environment:
-      - NEO4J_URL=bolt://host.docker.internal:7687
-      - NEO4J_USERNAME=neo4j
-      - NEO4J_PASSWORD=ChangeMe!Ord0nt
+      - NEO4J_URL=bolt://neo4j:7687
+      - NEO4J_AUTH=neo4j/ChangeMe!Ord0nt
       - NEO4J_QUERY_TIMEOUT=10000
-      - HTTP_BASIC_AUTH_USERNAME=test_user
-      - HTTP_BASIC_AUTH_PASSWORD=test_password
+      - NEO4J_DATABASE=neo4j
+      - GRAPH_IMPORT_LOCATION=/import
       - HTTP_FRONTEND_URL=http://localhost:5173
       - UNCATEGORIZED_DOMAIN_NODE_NAME=no_domain
-      - GRAPH_IMPORT_LOCATION=/import
-    volumes:
-      - neo4j_import:/import
     ports:
       - 5174:3000
+    volumes:
+      - neo4j_import:/import
   neo4j:
     image: neo4j:latest
     restart: 'unless-stopped'

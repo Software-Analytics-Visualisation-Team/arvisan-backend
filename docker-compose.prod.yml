@@ -12,3 +12,7 @@ services:
       target: target
     image: arvisan-backend
     container_name: arvisan-backend
+    environment:
+      - GRAPH_IMPORT_LOCATION=/app/dist/src/static/csv
+      - NODES_ENDPOINT=http://arvisan-backend:3000/graph-csv/nodes
+      - RELATIONSHIPS_ENDPOINT=http://arvisan-backend:3000/graph-csv/relationships
