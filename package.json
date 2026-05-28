@@ -6,7 +6,10 @@
   "scripts": {
     "build": "tsoa spec-and-routes && tsc && node dist/src/version.js --save",
     "start": "node build/src/server.js",
-    "dev": "concurrently \"nodemon\" \"nodemon -x tsoa spec-and-routes\"",
+    "gen-routes": "tsoa spec-and-routes",
+    "dev:server": "nodemon --watch src --watch build --ext ts,json --exec \"tsx src/index.ts\"",
+    "dev:routes": "nodemon --watch src --watch tsoa.json --ext ts,json --exec \"npm run gen-routes\"",
+    "dev": "npm run gen-routes && concurrently \"npm:dev:server\" \"npm:dev:routes\"",
     "lint": "eslint . --ext .ts",
     "lint-fix": "eslint . --ext .ts --fix"
   },
@@ -14,8 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@tsoa/cli": "https://gitpkg.now.sh/Yoronex/tsoa/packages/cli?master",
-    "@tsoa/runtime": "https://gitpkg.now.sh/Yoronex/tsoa/packages/runtime?master",
+    "@tsoa/runtime": "^7.0.0-alpha.0",
     "archiver": "^7.0.1",
     "arvisan-input-parser": "github:Software-Analytics-Visualisation-Team/arvisan-input-parser",
     "body-parser": "^1.20.2",
@@ -25,9 +27,10 @@
     "multer": "^1.4.5-lts.1",
     "neo4j-driver": "^5.15.0",
     "swagger-ui-express": "^5.0.0",
-    "tsoa": "https://gitpkg.now.sh/Yoronex/tsoa/packages/tsoa?master"
+    "tsoa": "^7.0.0-alpha.0"
   },
   "devDependencies": {
+    "@tsoa/cli": "^7.0.0-alpha.0",
     "@types/archiver": "^6.0.2",
     "@types/body-parser": "^1.19.5",
     "@types/cors": "^2.8.17",
