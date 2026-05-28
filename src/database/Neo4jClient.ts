@@ -1,9 +1,12 @@
 import neo4j, { Record, RecordShape } from 'neo4j-driver';
+import { getNeo4jCredentials } from './neo4jAuth';
 
 export class Neo4jClient {
+  private credentials = getNeo4jCredentials();
+
   private driver = neo4j.driver(
     process.env.NEO4J_URL || '',
-    neo4j.auth.basic(process.env.NEO4J_USERNAME || '', process.env.NEO4J_PASSWORD || ''),
+    neo4j.auth.basic(this.credentials.username, this.credentials.password),
     { disableLosslessIntegers: true },
   );
 

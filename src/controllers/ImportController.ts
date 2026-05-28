@@ -14,6 +14,7 @@ import archiver from 'archiver';
 import * as fs from 'fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { getNeo4jPassword } from '../database/neo4jAuth';
 import ErrorResponse from './responses/ErrorResponse';
 
 @Route('graph/import')
@@ -140,9 +141,10 @@ export class ImportController extends Controller {
       errorResponse(501, { message: 'Graph importing is enabled, but some dependencies are missing. Make sure you have all optional dependencies installed.' });
     }
 
+    fs.mkdirSync(process.env.GRAPH_IMPORT_LOCATION, { recursive: true });
     fs.writeFileSync(path.join(process.env.GRAPH_IMPORT_LOCATION, 'nodes.csv'), nodes.buffer);
     fs.writeFileSync(path.join(process.env.GRAPH_IMPORT_LOCATION, 'relationships.csv'), relationships.buffer);
 
-    await injectGraphCypher(process.env.NEO4J_PASSWORD ?? '', process.env.NEO4J_DATABASE, process.env.NEO4J_URL);
+    await injectGraphCypher(getNeo4jPassword(), process.env.NEO4J_DATABASE, process.env.NEO4J_URL);
   }
 }

@@ -95,21 +95,40 @@ export default class PropertiesService {
       });
     });
 
-    // Find the top layer that does not have any parents
-    let parentLayer = layers.find((l) => l.parentLabel === undefined)!;
-    if (!parentLayer) throw new Error('No top layer (without any parent labels) found.');
-    const sortedLayers = [parentLayer];
-
-    // Manually sort the labels into their parent-child order. The JavaScript .sort() function
-    // does not work well, because it requires a comparison value between all elements in the
-    // array, which would require a lot of searching and looping. This loop is a bit easier.
-    while (parentLayer) {
-      // eslint-disable-next-line @typescript-eslint/no-loop-func
-      const childLayer = layers.find((l) => l.parentLabel === parentLayer.label);
-      if (!childLayer) break;
-      sortedLayers.push(childLayer);
-      parentLayer = childLayer;
+    if (layers.length === 0) {
+      return [];
     }
+
+    const layerLabels = new Set(layers.map((layer) => layer.label));
+    const rootLayers = layers.filter(
+      (layer) => !layer.parentLabel || !layerLabels.has(layer.parentLabel),
+    );
+
+    if (rootLayers.length === 0) {
+      return layers;
+    }
+
+    const sortedLayers: GraphLayer[] = [];
+    const visited = new Set<string>();
+
+    const appendLayerBranch = (startLayer: GraphLayer) => {
+      let parentLayer: GraphLayer | undefined = startLayer;
+
+      while (parentLayer && !visited.has(parentLayer.label)) {
+        sortedLayers.push(parentLayer);
+        visited.add(parentLayer.label);
+        parentLayer = layers.find(
+          (layer) => layer.parentLabel === parentLayer?.label && !visited.has(layer.label),
+        );
+      }
+    };
+
+    rootLayers.forEach(appendLayerBranch);
+    layers.forEach((layer) => {
+      if (!visited.has(layer.label)) {
+        sortedLayers.push(layer);
+      }
+    });
 
     return sortedLayers;
   }
