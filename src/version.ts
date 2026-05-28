@@ -8,10 +8,30 @@ export interface GitCommitInfo {
   tags: string[];
 }
 
+function readCommandOutput(command: string): string | undefined {
+  try {
+    return execSync(command, {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString().trim();
+  } catch {
+    return undefined;
+  }
+}
+
 function getVersionFromGit(): GitCommitInfo {
-  const shortHash = execSync('git rev-parse --short HEAD').toString().trim();
-  const lastCommit = execSync('git log -1').toString();
-  const tags = execSync('git tag --contains HEAD').toString().trim().split(' ');
+  const shortHash = readCommandOutput('git rev-parse --short HEAD');
+  const lastCommit = readCommandOutput('git log -1');
+  const tags = readCommandOutput('git tag --contains HEAD');
+
+  if (!shortHash || !lastCommit) {
+    return {
+      hash: 'unknown',
+      shortHash: 'unknown',
+      date: new Date(0),
+      tags: [],
+    };
+  }
+
   const lastCommitLines = lastCommit.split('\n').map((l) => l.trim());
 
   const hash = lastCommitLines[0].split(' ')[1].trim();
@@ -19,7 +39,10 @@ function getVersionFromGit(): GitCommitInfo {
   const date = new Date(dateLine.substring(dateLine.indexOf('Date:') + 1).trim());
 
   return {
-    hash, shortHash, date, tags: tags.filter((t) => t.length > 0),
+    hash,
+    shortHash,
+    date,
+    tags: tags ? tags.split(/\s+/).filter((t) => t.length > 0) : [],
   };
 }
 
